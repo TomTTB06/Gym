@@ -341,7 +341,7 @@ function clean(s){if(!s)return null;const en={};
     en[id]=o}
   if(!Object.keys(en).length&&!s.plan)return null;
   return{date:s.date,entries:en,plan:s.plan||null,planName:s.planName||null,start:s.start||null,end:s.end||null,startManual:!!s.startManual,endManual:!!s.endManual,updated:s.updated||Date.now()}}
-function lsSave(){try{const ses={};for(const d in S.ses){const c=clean(S.ses[d]);if(c)ses[d]=c}localStorage.setItem(LK,JSON.stringify({ex:S.ex,plans:S.plans,ses}))}catch(e){}}
+function lsSave(){try{const ses={};for(const d in S.ses){const c=clean(S.ses[d]);if(c)ses[d]=c}localStorage.setItem(LK,JSON.stringify({ex:S.ex,plans:S.plans,ses}))}catch(e){};syTouch()}
 function queue(path,fn){const p=(Q[path]||Promise.resolve()).then(fn).then(()=>true,()=>false);Q[path]=p;return p}
 function touch(d=S.date){const s=S.ses[d];if(!s)return;pend[d]=(pend[d]||0)+1;s.updated=Date.now();if(!s.start&&!s.startManual&&d===today()&&Object.values(s.entries||{}).some(hasVal))s.start=Date.now();clearTimeout(tm[d]);tm[d]=setTimeout(()=>flush(d),700);setStatus('Speichert…')}
 function flush(d){const mark=pend[d];const s=clean(S.ses[d]);
@@ -466,7 +466,7 @@ function renderHist(){const el=$('#hist');const ds=trained();
       const ss=setsOf(en);if(!ss.some(filled)&&!(en&&filled(en.warm)))return `<div class="hrow"><b>${esc(nm)}</b><span class="s"><i>übersprungen</i></span>${en&&en.note?`<span class="n">${esc(en.note)}</span>`:''}</div>`;
       return `<div class="hrow"><b>${esc(nm)}</b><span class="s">${en&&filled(en.warm)?'<i>A</i> '+esc(fmt(en.warm.kg))+'×'+esc(en.warm.reps)+' · ':''}${ss.map(x=>filled(x)?esc(fmt(x.kg))+'×'+esc(x.reps):'<i>–</i>').join(' · ')}</span>${en.note?`<span class="n">${esc(en.note)}</span>`:''}</div>`}).join('');
     const pn=s.planName||(s.plan&&S.plans[s.plan]?S.plans[s.plan].name:'');const tl=timeLine(s);
-    return `<details class="hcard" data-d="${esc(d)}" ${k===0?'open':''}><summary><div><h3>${esc(dshort(d))}${d.slice(0,4)!==today().slice(0,4)?' '+esc(d.slice(0,4)):''}</h3><span class="hp">${[pn,tl].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span></div><span>${n} Sätze<br>${de(volOf(s))} kg</span></summary>${rows}<div class="acts"><button class="chip" data-act="hedit">Bearbeiten</button><button class="chip danger" data-act="hdel">Löschen</button></div></details>`}).join('')}
+    return `<details class="hcard" data-d="${esc(d)}" ${k===0?'open':''}><summary><div><h3>${esc(dshort(d))}${d.slice(0,4)!==today().slice(0,4)?' '+esc(d.slice(0,4)):''}</h3><span class="hp">${[pn,tl].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</span></div><span>${n} ${n===1?'Satz':'Sätze'}<br>${de(volOf(s))} kg</span></summary>${rows}<div class="acts"><button class="chip" data-act="hedit">Bearbeiten</button><button class="chip danger" data-act="hdel">Löschen</button></div></details>`}).join('')}
 function exportText(){const L=[],line='='.repeat(44),now=Date.now();
   L.push('GYM TRACKER: TRAININGSVERLAUF','Exportiert am '+new Date().toLocaleDateString('de-DE')+' um '+hm(now)+' Uhr','Trainings: '+trained().length,'');
   for(const d of trained()){const s=S.ses[d];const pn=s.planName||(s.plan&&S.plans[s.plan]?S.plans[s.plan].name:'');
@@ -492,7 +492,7 @@ function renderPlans(){const el=$('#exs');const pl=planList();
   if(!S.pplan||!pl.find(p=>p.id===S.pplan))S.pplan=pl[0]?pl[0].id:null;const p=pl.find(x=>x.id===S.pplan);
   let h=`<div class="pick" style="margin-top:14px">${pl.map(x=>`<button class="chip" data-act="pplan" data-p="${esc(x.id)}" aria-pressed="${x.id===S.pplan}">${esc(x.name)}</button>`).join('')}<button class="chip" data-act="plannew">+ Neuer Plan</button></div>`;
   if(S.planEdit==='new')h+=plForm(null);
-  if(!p){h+=`<div class="empty"><p>Noch kein Plan angelegt. Leg einen an, z. B. Push, Pull oder Legs.</p></div><h2 class="sh">Alle Übungen</h2>`+exList().map((e,i,a)=>exRow(e,i,a.length,false)).join('')+(S.edit==='new'?exForm(null):'<button class="add" data-act="exnew">+ Neue Übung</button>');el.innerHTML=h;return}
+  if(!p){h+=`<div class="empty"><p>Noch kein Plan angelegt. Leg einen an, z. B. Push, Pull oder Legs.</p></div><h2 class="sh">Alle Übungen</h2>`+exList().map((e,i,a)=>exRow(e,i,a.length,false)).join('')+(S.edit==='new'?exForm(null):'<button class="add" data-act="exnew">+ Neue Übung</button>');el.innerHTML=h+syncHTML();return}
   h+=S.planEdit===p.id?plForm(p):`<div class="phd"><h2>${esc(p.name)}</h2><div class="acts"><button class="chip" data-act="planren">Umbenennen</button><button class="chip danger" data-act="plandel">Plan löschen</button></div></div>`;
   const its=p.items.map(id=>({...S.ex[id],id}));const ca=its.filter(isC),ma=its.filter(e=>!isC(e));
   h+=`<p class="grp"><span>Aufwärmen</span></p>`+(ca.length?ca.map(e=>exRow(e,p.items.indexOf(e.id),p.items.length,true)).join(''):'<p class="tip">Noch nichts. Füg z. B. Laufband oder Fahrrad hinzu.</p>');
@@ -501,7 +501,7 @@ function renderPlans(){const el=$('#exs');const pl=planList();
   if(S.edit==='new')h+=exForm(null);
   else if(S.adding)h+=`<div class="addp">${rest.length?`<p>Aus deinen Übungen hinzufügen</p><div class="pick">${rest.map(e=>`<button class="chip" data-act="planadd" data-x="${esc(e.id)}">+ ${esc(e.name)}</button>`).join('')}</div>`:''}<div class="acts" style="margin-top:12px"><button class="chip pri" data-act="exnew">Neue Übung anlegen</button><button class="chip" data-act="addclose">Fertig</button></div></div>`;
   else h+=`<button class="add" data-act="addopen">+ Übung hinzufügen</button>`;
-  el.innerHTML=h}
+  el.innerHTML=h+syncHTML()}
 
 function openDetail(id){const e=S.ex[id];if(!e)return;
   const pts=series(id,'kg'),rmp=series(id,'rm');const b=best(id),rm=Math.max(0,...rmp.map(p=>p.v));
@@ -608,7 +608,65 @@ async function saveFile(name,text){const f=new File([text],name,{type:name.endsW
   if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return'ok'}}catch(e){if(e&&e.name==='AbortError')return'abort'}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return'ok'}
 S.dl={save:async({filename,data})=>{if(await saveFile(filename,data)==='abort')throw{code:'declined'};return{status:'saved'}}};
+/* GitHub-Sync */
+const SYK='gym-sync',SYM='gym-sync-meta',FILE='/contents/gym-data.json';
+let syncing=false,syT=null,again=0;
+function syCfg(){try{return JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){return null}}
+function syMeta(){try{return JSON.parse(localStorage.getItem(SYM)||'{}')||{}}catch(e){return{}}}
+function syMetaSet(m){try{localStorage.setItem(SYM,JSON.stringify(m))}catch(e){}}
+function syMsg(x){const el=document.getElementById('sym');if(el)el.textContent=x}
+function syTouch(){const m=syMeta();m.localSaved=Date.now();syMetaSet(m);if(!syCfg())return;clearTimeout(syT);syT=setTimeout(()=>sync(),8000)}
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
+const b64d=s=>{const bin=atob(s.replace(/\s/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b)};
+function gh(cfg,method,path,body){const h={'Authorization':'Bearer '+cfg.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(body)h['Content-Type']='application/json';return fetch('https://api.github.com/repos/'+cfg.repo+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'})}
+function snapshot(saved){const ses={};for(const d in S.ses){const c=clean(S.ses[d]);if(c)ses[d]=c}return{app:'gym-tracker',version:1,saved,ex:S.ex,plans:S.plans,ses}}
+function adopt(d){S.ex=d.ex||{};S.plans=d.plans||{};S.ses=d.ses||{};try{localStorage.setItem(LK,JSON.stringify({ex:S.ex,plans:S.plans,ses:S.ses}))}catch(e){}refresh()}
+function mergeData(loc,rem){const ses={...(rem.ses||{})};for(const d in (loc.ses||{})){const a=loc.ses[d],b=ses[d];if(!b||(a.updated||0)>=(b.updated||0))ses[d]=a}return{app:'gym-tracker',version:1,ex:{...(loc.ex||{}),...(rem.ex||{})},plans:{...(loc.plans||{}),...(rem.plans||{})},ses}}
+async function sync(){const cfg=syCfg();if(!cfg)return;if(syncing){again=Math.max(again,1);return}
+  if(!navigator.onLine){setStatus('Offline, Sync folgt','err');return}
+  syncing=true;clearTimeout(syT);setStatus('Synchronisiert…');let retry=false;
+  try{const m=syMeta();const loc=m.localSaved||0,last=m.lastSynced||0;
+    const r=await gh(cfg,'GET',FILE);let rem=null,sha=null;
+    if(r.status===200){const j=await r.json();sha=j.sha;if(j.content)rem=JSON.parse(b64d(j.content));else throw{st:'big'}}
+    else if(r.status!==404)throw{st:r.status};
+    const locChanged=loc>last,remChanged=!!rem&&sha!==m.sha;let push=null;
+    if(!rem)push=snapshot(loc||Date.now());
+    else if(remChanged&&!locChanged){adopt(rem);syMetaSet({...syMeta(),localSaved:rem.saved||Date.now(),lastSynced:rem.saved||Date.now(),sha,at:Date.now()})}
+    else if(locChanged&&!remChanged)push=snapshot(loc);
+    else if(locChanged&&remChanged){const mg=mergeData(snapshot(loc),rem);mg.saved=Math.max(loc,rem.saved||0)+1;adopt(mg);push=mg}
+    else syMetaSet({...m,sha,at:Date.now()});
+    if(push){const body={message:'Trainingsdaten '+new Date().toLocaleString('de-DE'),content:b64e(JSON.stringify(push))};if(sha)body.sha=sha;
+      const pr=await gh(cfg,'PUT',FILE,body);if(pr.status===409||pr.status===422){retry=true;throw{st:'retry'}}if(!pr.ok)throw{st:pr.status};
+      const pj=await pr.json();const cur=syMeta();syMetaSet({...cur,localSaved:cur.localSaved>loc?cur.localSaved:push.saved,lastSynced:push.saved,sha:pj.content&&pj.content.sha,at:Date.now()})}
+    setStatus('Synchronisiert '+hm(Date.now()),'ok');syMsg('');again=0;
+    if(view==='plaene'&&!busy())renderPlans()
+  }catch(e){const st=e&&e.st;
+    setStatus(st===401?'Sync: Token ungültig':st==='retry'?'Sync wird wiederholt':'Sync fehlgeschlagen','err');
+    syMsg(st===401?'Der Token ist ungültig oder abgelaufen. Trenn den Sync und verbinde dich neu.':(st===403||st===404)?'Kein Zugriff auf das Repo. Prüf beim Token: nur dieses Repo, „Contents: Read and write“.':st==='big'?'Die Datendatei ist zu groß für den Sync.':st==='retry'?'':'GitHub ist gerade nicht erreichbar. Deine Daten sind lokal sicher, es wird später erneut versucht.')}
+  finally{syncing=false;if((retry||again)&&again<3){again++;setTimeout(()=>sync(),2000)}else if(!retry)again=0}}
+function syncHTML(){const cfg=syCfg(),m=syMeta();
+  return `<h2 class="sh">Sync mit GitHub</h2><div class="box" style="padding:14px">`+(cfg?`<p style="font-size:15px">Verbunden mit <b>${esc(cfg.repo)}</b>${m.at?' · zuletzt '+esc(toD(today()).getTime()&&new Date(m.at).toLocaleDateString('de-DE')===new Date().toLocaleDateString('de-DE')?'heute '+hm(m.at):new Date(m.at).toLocaleDateString('de-DE')+' '+hm(m.at)):' · noch nicht synchronisiert'}</p><div class="acts"><button class="chip pri" data-act="synow">Jetzt synchronisieren</button><button class="chip danger" data-act="syoff">Trennen</button></div><p class="tip">Deine Daten liegen als gym-data.json im Repo. Jede Speicherung ist ein Commit, du kannst also auf GitHub alte Stände ansehen.</p>`
+    :`<form class="exf syf" style="border:0;padding:0;margin:0"><label>Privates Repo<input name="repo" value="TomTTB06/gym-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Token<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div class="acts"><button type="submit" class="chip pri">Verbinden</button></div></form><p class="tip">Speichert deine Trainings automatisch in einem privaten GitHub-Repo. Der Token bleibt nur auf diesem Gerät.</p>`)+`<p class="msg" id="sym" role="status"></p></div>`}
+document.addEventListener('submit',async ev=>{const f=ev.target;if(!f.classList||!f.classList.contains('syf'))return;ev.preventDefault();ev.stopImmediatePropagation();
+  const fd=new FormData(f);const repo=String(fd.get('repo')||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');const token=String(fd.get('token')||'').trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){syMsg('Gib das Repo als Name/Repo an, z. B. TomTTB06/gym-data.');return}
+  if(!token){syMsg('Bitte füg den Token ein.');return}
+  syMsg('Prüfe den Zugriff…');
+  try{const r=await gh({repo,token},'GET','');
+    if(r.status===401){syMsg('GitHub akzeptiert den Token nicht. Kopier ihn nochmal ganz.');return}
+    if(!r.ok){syMsg('Repo nicht gefunden, oder der Token hat keinen Zugriff darauf.');return}
+    const j=await r.json();if(!j.private){syMsg('Dieses Repo ist öffentlich. Nimm ein privates, sonst kann jeder deine Trainingsdaten lesen.');return}
+    try{localStorage.setItem(SYK,JSON.stringify({repo,token}))}catch(e){}
+    syMetaSet({localSaved:trained().length?Date.now():0});f.querySelector('[name=token]').value='';f.querySelector('input').blur();renderPlans();sync()
+  }catch(e){syMsg('Keine Verbindung zu GitHub. Bist du online?')}},true);
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='synow')sync();
+  else if(a==='syoff'){if(t.dataset.sure){try{localStorage.removeItem(SYK);localStorage.removeItem(SYM)}catch(e){}setStatus('Auf dem iPhone','ok');renderPlans()}else{t.dataset.sure='1';t.textContent='Wirklich trennen? Daten bleiben'}}});
+window.addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&syT){clearTimeout(syT);syT=null;sync()}else if(!document.hidden){const m=syMeta();if(!m.at||Date.now()-m.at>60000)sync()}});
+
 startLocal();
+if(syCfg())setTimeout(()=>sync(),300);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
