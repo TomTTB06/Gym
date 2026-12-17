@@ -667,7 +667,7 @@ function syncHTML(){const cfg=syCfg(),m=syMeta();
     :`<form class="exf syf" style="border:0;padding:0;margin:0"><label>Privates Repo<input name="repo" value="" placeholder="Name/gym-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Token<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div class="acts"><button type="submit" class="chip pri">Verbinden</button></div></form><p class="tip">Speichert deine Trainings automatisch in einem privaten GitHub-Repo. Der Token bleibt nur auf diesem Gerät.</p>`)+`<p class="msg" id="sym" role="status"></p></div><p class="tip" style="text-align:center;margin:18px 0 8px">App-Version ${APPV}</p>`}
 document.addEventListener('submit',async ev=>{const f=ev.target;if(!f.classList||!f.classList.contains('syf'))return;ev.preventDefault();ev.stopImmediatePropagation();
   const fd=new FormData(f);const repo=String(fd.get('repo')||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');const token=String(fd.get('token')||'').trim();
-  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){syMsg('Gib das Repo als Name/Repo an, z. B. TomTTB06/gym-data.');return}
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){syMsg('Gib das Repo als Name/Repo an, z. B. name/gym-data.');return}
   if(!token){syMsg('Bitte füg den Token ein.');return}
   syMsg('Prüfe den Zugriff…');
   try{const r=await gh({repo,token},'GET','');
