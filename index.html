@@ -286,6 +286,7 @@ const r25=v=>Math.max(0,Math.round(v/2.5)*2.5);
 const ICO={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 14l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 10l6 6 6-6"/></svg>',edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',rm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',chev:'<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'};
 const DEF=[['beinpresse','Beinpresse',117,15,''],['brustpresse','Brustpresse',45,null,''],['rudermaschine','Rudermaschine',40,null,''],['latzug','Latzug',50,8,''],['trizepsmaschine','Trizepsmaschine',60,null,''],['bizepsmaschine','Bizepsmaschine',20,null,''],['bauchbeuger','Bauchbeuger',50,null,'']];
 const LK='gym-tracker-v1',TK='gym-timer';
+const APPV='17.12.2026, 11:45';
 const VIEWS=['training','fortschritt','verlauf','plaene'];
 let CL=new Set();try{CL=new Set(JSON.parse(localStorage.getItem('gym-collapsed')||'[]'))}catch(e){}
 const clSave=()=>{try{localStorage.setItem('gym-collapsed',JSON.stringify([...CL]))}catch(e){}};
@@ -662,7 +663,7 @@ async function sync(){const cfg=syCfg();if(!cfg)return;if(syncing){again=Math.ma
   finally{syncing=false;if((retry||again)&&again<3){again++;setTimeout(()=>sync(),2000)}else if(!retry)again=0}}
 function syncHTML(){const cfg=syCfg(),m=syMeta();
   return `<h2 class="sh">Sync mit GitHub</h2><div class="box" style="padding:14px">`+(cfg?`<p style="font-size:15px">Verbunden mit <b>${esc(cfg.repo)}</b>${m.at?' · zuletzt '+esc(toD(today()).getTime()&&new Date(m.at).toLocaleDateString('de-DE')===new Date().toLocaleDateString('de-DE')?'heute '+hm(m.at):new Date(m.at).toLocaleDateString('de-DE')+' '+hm(m.at)):' · noch nicht synchronisiert'}</p><div class="acts"><button class="chip pri" data-act="synow">Jetzt synchronisieren</button><button class="chip danger" data-act="syoff">Trennen</button></div><p class="tip">Deine Daten liegen als gym-data.json im Repo. Jede Speicherung ist ein Commit, du kannst also auf GitHub alte Stände ansehen.</p>`
-    :`<form class="exf syf" style="border:0;padding:0;margin:0"><label>Privates Repo<input name="repo" value="TomTTB06/gym-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Token<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div class="acts"><button type="submit" class="chip pri">Verbinden</button></div></form><p class="tip">Speichert deine Trainings automatisch in einem privaten GitHub-Repo. Der Token bleibt nur auf diesem Gerät.</p>`)+`<p class="msg" id="sym" role="status"></p></div>`}
+    :`<form class="exf syf" style="border:0;padding:0;margin:0"><label>Privates Repo<input name="repo" value="TomTTB06/gym-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Token<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div class="acts"><button type="submit" class="chip pri">Verbinden</button></div></form><p class="tip">Speichert deine Trainings automatisch in einem privaten GitHub-Repo. Der Token bleibt nur auf diesem Gerät.</p>`)+`<p class="msg" id="sym" role="status"></p></div><p class="tip" style="text-align:center;margin:18px 0 8px">App-Version ${APPV}</p>`}
 document.addEventListener('submit',async ev=>{const f=ev.target;if(!f.classList||!f.classList.contains('syf'))return;ev.preventDefault();ev.stopImmediatePropagation();
   const fd=new FormData(f);const repo=String(fd.get('repo')||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');const token=String(fd.get('token')||'').trim();
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){syMsg('Gib das Repo als Name/Repo an, z. B. TomTTB06/gym-data.');return}
@@ -684,7 +685,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&syT){clear
 startLocal();
 if(syCfg())setTimeout(()=>sync(),300);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))try{const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!busy()){done=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}catch(e){}
 }
 </script>
 </body>

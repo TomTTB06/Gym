@@ -1,5 +1,5 @@
 // Gym Tracker: Offline-Cache. Bei einer neuen Version V hochzählen.
-const V = 'gym-v5';
+const V = 'gym-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) {
     // Seite: erst Netz (damit Updates ankommen), ohne Netz aus dem Cache
     if (r.mode === 'navigate') {
-      e.respondWith(fetch(r).then(res => keep('./index.html', res)).catch(() => caches.match('./index.html')));
+      e.respondWith(fetch(r.url, { cache: 'no-cache' }).then(res => keep('./index.html', res)).catch(() => caches.match('./index.html')));
       return;
     }
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => keep(r, res))));
