@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gym Tracker</title>
+<meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -284,9 +285,9 @@ const filled=s=>!!s&&s.kg!=null&&s.reps!=null;
 const blank=()=>({kg:null,reps:null});
 const r25=v=>Math.max(0,Math.round(v/2.5)*2.5);
 const ICO={up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 14l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 10l6 6 6-6"/></svg>',edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',rm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',chev:'<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'};
-const DEF=[['beinpresse','Beinpresse',117,15,''],['brustpresse','Brustpresse',45,null,''],['rudermaschine','Rudermaschine',40,null,''],['latzug','Latzug',50,8,''],['trizepsmaschine','Trizepsmaschine',60,null,''],['bizepsmaschine','Bizepsmaschine',20,null,''],['bauchbeuger','Bauchbeuger',50,null,'']];
+const DEF=[['beinpresse','Beinpresse',null,null,''],['brustpresse','Brustpresse',null,null,''],['rudermaschine','Rudermaschine',null,null,''],['latzug','Latzug',null,null,''],['trizepsmaschine','Trizepsmaschine',null,null,''],['bizepsmaschine','Bizepsmaschine',null,null,''],['bauchbeuger','Bauchbeuger',null,null,'']];
 const LK='gym-tracker-v1',TK='gym-timer';
-const APPV='17.12.2026, 11:45';
+const APPV='17.12.2026, 19:35';
 const VIEWS=['training','fortschritt','verlauf','plaene'];
 let CL=new Set();try{CL=new Set(JSON.parse(localStorage.getItem('gym-collapsed')||'[]'))}catch(e){}
 const clSave=()=>{try{localStorage.setItem('gym-collapsed',JSON.stringify([...CL]))}catch(e){}};
@@ -663,7 +664,7 @@ async function sync(){const cfg=syCfg();if(!cfg)return;if(syncing){again=Math.ma
   finally{syncing=false;if((retry||again)&&again<3){again++;setTimeout(()=>sync(),2000)}else if(!retry)again=0}}
 function syncHTML(){const cfg=syCfg(),m=syMeta();
   return `<h2 class="sh">Sync mit GitHub</h2><div class="box" style="padding:14px">`+(cfg?`<p style="font-size:15px">Verbunden mit <b>${esc(cfg.repo)}</b>${m.at?' · zuletzt '+esc(toD(today()).getTime()&&new Date(m.at).toLocaleDateString('de-DE')===new Date().toLocaleDateString('de-DE')?'heute '+hm(m.at):new Date(m.at).toLocaleDateString('de-DE')+' '+hm(m.at)):' · noch nicht synchronisiert'}</p><div class="acts"><button class="chip pri" data-act="synow">Jetzt synchronisieren</button><button class="chip danger" data-act="syoff">Trennen</button></div><p class="tip">Deine Daten liegen als gym-data.json im Repo. Jede Speicherung ist ein Commit, du kannst also auf GitHub alte Stände ansehen.</p>`
-    :`<form class="exf syf" style="border:0;padding:0;margin:0"><label>Privates Repo<input name="repo" value="TomTTB06/gym-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Token<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div class="acts"><button type="submit" class="chip pri">Verbinden</button></div></form><p class="tip">Speichert deine Trainings automatisch in einem privaten GitHub-Repo. Der Token bleibt nur auf diesem Gerät.</p>`)+`<p class="msg" id="sym" role="status"></p></div><p class="tip" style="text-align:center;margin:18px 0 8px">App-Version ${APPV}</p>`}
+    :`<form class="exf syf" style="border:0;padding:0;margin:0"><label>Privates Repo<input name="repo" value="" placeholder="Name/gym-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label><label>Token<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><div class="acts"><button type="submit" class="chip pri">Verbinden</button></div></form><p class="tip">Speichert deine Trainings automatisch in einem privaten GitHub-Repo. Der Token bleibt nur auf diesem Gerät.</p>`)+`<p class="msg" id="sym" role="status"></p></div><p class="tip" style="text-align:center;margin:18px 0 8px">App-Version ${APPV}</p>`}
 document.addEventListener('submit',async ev=>{const f=ev.target;if(!f.classList||!f.classList.contains('syf'))return;ev.preventDefault();ev.stopImmediatePropagation();
   const fd=new FormData(f);const repo=String(fd.get('repo')||'').trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'');const token=String(fd.get('token')||'').trim();
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){syMsg('Gib das Repo als Name/Repo an, z. B. TomTTB06/gym-data.');return}
