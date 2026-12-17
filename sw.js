@@ -1,5 +1,5 @@
 // Gym Tracker: Offline-Cache. Bei einer neuen Version V hochzählen.
-const V = 'gym-v4';
+const V = 'gym-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
